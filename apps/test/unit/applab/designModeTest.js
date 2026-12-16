@@ -227,6 +227,46 @@ describe('setProperty and read Property', () => {
     });
   });
 
+  describe('label vertical alignment: ', () => {
+    let label;
+
+    beforeEach(() => {
+      label = document.createElement('label');
+    });
+
+    it('defaults to top', () => {
+      expect(designMode.readProperty(label, 'verticalAlign')).toBe('top');
+    });
+
+    it('sets and reads middle', () => {
+      designMode.updateProperty(label, 'verticalAlign', 'middle');
+
+      expect(label.style.display).toBe('flex');
+      expect(label.style.flexDirection).toBe('column');
+      expect(label.style.justifyContent).toBe('center');
+      expect(designMode.readProperty(label, 'verticalAlign')).toBe('middle');
+    });
+
+    it('sets and reads bottom', () => {
+      designMode.updateProperty(label, 'verticalAlign', 'bottom');
+
+      expect(label.style.display).toBe('flex');
+      expect(label.style.flexDirection).toBe('column');
+      expect(label.style.justifyContent).toBe('flex-end');
+      expect(designMode.readProperty(label, 'verticalAlign')).toBe('bottom');
+    });
+
+    it('clears inline alignment styles when reset to top', () => {
+      designMode.updateProperty(label, 'verticalAlign', 'middle');
+      designMode.updateProperty(label, 'verticalAlign', 'top');
+
+      expect(label.style.display).toBe('');
+      expect(label.style.flexDirection).toBe('');
+      expect(label.style.justifyContent).toBe('');
+      expect(designMode.readProperty(label, 'verticalAlign')).toBe('top');
+    });
+  });
+
   describe('assignImageType', () => {
     const {assignImageType} = designMode;
     let picture;

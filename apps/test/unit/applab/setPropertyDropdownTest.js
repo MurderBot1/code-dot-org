@@ -109,6 +109,41 @@ describe('setPropertyDropdown', function () {
     expect(foundBackgroundColor).toBeTruthy();
   });
 
+  it('supports vertical-align for labels only', function () {
+    const label = document.createElement('label');
+    const button = document.createElement('button');
+    const info = setPropertyDropdown.getInternalPropertyInfo(
+      label,
+      'vertical-align'
+    );
+    expect(info.friendlyName).toEqual('vertical-align');
+    expect(info.internalName).toEqual('verticalAlign');
+    expect(info.type).toEqual('string');
+    expect(info.defaultValue).toEqual('"top"');
+
+    expect(
+      setPropertyDropdown.getInternalPropertyInfo(button, 'vertical-align')
+    ).not.toBeDefined();
+
+    const labelProperties = getDropdownProperties(true, 'LABEL').map(
+      item => item.text
+    );
+    expect(labelProperties).toContain('"vertical-align"');
+
+    const buttonProperties = getDropdownProperties(true, 'BUTTON').map(
+      item => item.text
+    );
+    expect(buttonProperties).not.toContain('"vertical-align"');
+  });
+
+  it('returns vertical alignment choices', function () {
+    expect(getPropertyValueDropdown('"vertical-align"')).toEqual([
+      '"top"',
+      '"middle"',
+      '"bottom"',
+    ]);
+  });
+
   it('getPropertyValueDropdown', function () {
     // given all of the property types for a generic unknown element:
     let list = getDropdownProperties(false, 'UNKNOWN');

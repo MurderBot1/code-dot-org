@@ -21,6 +21,7 @@ import PropertyRow from './PropertyRow';
 import TextAlignmentPropertyRow, {
   TEXT_ALIGNMENT_LEFT,
 } from './TextAlignmentPropertyRow';
+import VerticalAlignmentPropertyRow from './VerticalAlignmentPropertyRow';
 import ZOrderRow from './ZOrderRow';
 
 class LabelProperties extends React.Component {
@@ -103,6 +104,10 @@ class LabelProperties extends React.Component {
         <TextAlignmentPropertyRow
           initialValue={element.style.textAlign || TEXT_ALIGNMENT_LEFT}
           handleChange={this.props.handleChange.bind(this, 'textAlign')}
+        />
+        <VerticalAlignmentPropertyRow
+          initialValue={designMode.readProperty(element, 'verticalAlign')}
+          handleChange={this.props.handleChange.bind(this, 'verticalAlign')}
         />
         <BorderProperties
           element={element}
