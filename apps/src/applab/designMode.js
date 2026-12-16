@@ -330,6 +330,18 @@ designMode.updateProperty = function (
     case 'textAlign':
       element.style.textAlign = value;
       break;
+    case 'verticalAlign':
+      if (value === 'middle' || value === 'bottom') {
+        element.style.display = 'flex';
+        element.style.flexDirection = 'column';
+        element.style.justifyContent =
+          value === 'middle' ? 'center' : 'flex-end';
+      } else {
+        element.style.display = '';
+        element.style.flexDirection = '';
+        element.style.justifyContent = '';
+      }
+      break;
     case 'icon-color': {
       // This case is block-wrapped to allow scoped lexical declaration.
       // See http://eslint.org/docs/rules/no-case-declarations
@@ -583,6 +595,18 @@ designMode.readProperty = function (element, name) {
       return parseFloat(element.style.fontSize);
     case 'textAlign':
       return element.style.textAlign;
+    case 'verticalAlign': {
+      if (element.style.display !== 'flex') {
+        return 'top';
+      }
+      if (element.style.justifyContent === 'center') {
+        return 'middle';
+      }
+      if (element.style.justifyContent === 'flex-end') {
+        return 'bottom';
+      }
+      return 'top';
+    }
     case 'icon-color':
       return element.getAttribute('data-icon-color');
     case 'image':

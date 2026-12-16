@@ -110,6 +110,12 @@ var PROP_INFO = {
     type: 'string',
     defaultValue: '"left"',
   },
+  verticalAlign: {
+    friendlyName: 'vertical-align',
+    internalName: 'verticalAlign',
+    type: 'string',
+    defaultValue: '"top"',
+  },
   hidden: {
     friendlyName: 'hidden',
     internalName: 'hidden',
@@ -309,6 +315,7 @@ PROPERTIES[ElementType.LABEL] = {
     'fontFamily',
     'fontSize',
     'textAlign',
+    'verticalAlign',
     'hidden',
     'borderWidth',
     'borderColor',
@@ -607,6 +614,8 @@ function getPropertyValueDropdown(param2) {
       return fontFamilyOptions.map(op => `"${op}"`);
     case 'text-align':
       return ['"left"', '"right"', '"center"', '"justify"'];
+    case 'vertical-align':
+      return ['"top"', '"middle"', '"bottom"'];
     case 'fit':
       return ['"fill"', '"cover"', '"contain"', '"none"'];
     case 'font-size':
