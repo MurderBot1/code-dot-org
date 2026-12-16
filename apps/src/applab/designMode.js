@@ -219,6 +219,12 @@ designMode.onPropertyChange = function (element, name, value, timestamp) {
   designMode.editElementProperties(element);
 };
 
+function getStackingNode(element) {
+  return gridUtils.isDraggableContainer(element.parentNode)
+    ? element.parentNode
+    : element;
+}
+
 /**
  * After handling properties generically, give elementLibrary a chance
  * to do any element specific changes.
@@ -426,6 +432,22 @@ designMode.updateProperty = function (
             : `${resolveAppLabImagePath(value)}${cacheBustSuffix}`;
       }
       break;
+    case 'order': {
+      if (!applabConstants.ORDER_VALUES.includes(value)) {
+        break;
+      }
+      const stackingNode = getStackingNode(element);
+      const parent = stackingNode.parentNode;
+      if (!parent) {
+        break;
+      }
+      if (value === applabConstants.ORDER_BACK) {
+        parent.insertBefore(stackingNode, parent.firstChild);
+      } else {
+        parent.appendChild(stackingNode);
+      }
+      break;
+    }
     case 'hidden':
       // Add a class that shows as 30% opacity in design mode, and invisible
       // in code mode.
@@ -591,6 +613,20 @@ designMode.readProperty = function (element, name) {
       return element.getAttribute('data-canonical-image-url');
     case 'picture':
       return element.getAttribute('data-canonical-image-url');
+    case 'order': {
+      const stackingNode = getStackingNode(element);
+      const parent = stackingNode.parentNode;
+      if (!parent) {
+        return;
+      }
+      if (parent.lastElementChild === stackingNode) {
+        return applabConstants.ORDER_FRONT;
+      }
+      if (parent.firstElementChild === stackingNode) {
+        return applabConstants.ORDER_BACK;
+      }
+      return;
+    }
     case 'hidden':
       return $(element).hasClass('design-mode-hidden');
     case 'checked':

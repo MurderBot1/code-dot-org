@@ -162,6 +162,61 @@ describe('onDuplicate screen', () => {
   });
 });
 
+describe('order property', () => {
+  let parent, first, middle, last;
+
+  beforeEach(() => {
+    parent = document.createElement('div');
+    first = document.createElement('div');
+    middle = document.createElement('div');
+    last = document.createElement('div');
+    parent.append(first, middle, last);
+  });
+
+  it('moves an element to the front of its parent', () => {
+    designMode.updateProperty(first, 'order', 'front');
+    expect(Array.from(parent.children)).toEqual([middle, last, first]);
+    expect(designMode.readProperty(first, 'order')).toBe('front');
+  });
+
+  it('moves an element to the back of its parent', () => {
+    designMode.updateProperty(last, 'order', 'back');
+    expect(Array.from(parent.children)).toEqual([last, first, middle]);
+    expect(designMode.readProperty(last, 'order')).toBe('back');
+  });
+
+  it('leaves the DOM unchanged for an invalid order value', () => {
+    designMode.updateProperty(middle, 'order', 'middle');
+    expect(Array.from(parent.children)).toEqual([first, middle, last]);
+    expect(designMode.readProperty(middle, 'order')).toBeUndefined();
+  });
+
+  it('moves the draggable wrapper in design mode', () => {
+    const wrap = child => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'ui-draggable';
+      wrapper.appendChild(child);
+      return wrapper;
+    };
+    const wrappers = [wrap(first), wrap(middle), wrap(last)];
+    parent.append(...wrappers);
+
+    designMode.updateProperty(first, 'order', 'front');
+    expect(Array.from(parent.children)).toEqual([
+      wrappers[1],
+      wrappers[2],
+      wrappers[0],
+    ]);
+    expect(designMode.readProperty(first, 'order')).toBe('front');
+    expect(designMode.readProperty(middle, 'order')).toBe('back');
+    expect(designMode.readProperty(last, 'order')).toBeUndefined();
+
+    designMode.updateProperty(first, 'order', 'back');
+    expect(Array.from(parent.children)).toEqual(wrappers);
+    expect(designMode.readProperty(first, 'order')).toBe('back');
+  });
+});
+
 describe('setProperty and read Property', () => {
   let picture, text_input, text_area, dropdown;
   // Create HTML elements to get/set

@@ -6,7 +6,7 @@ import _ from 'lodash';
 import getAssetDropdown from '../assetManagement/getAssetDropdown';
 import {getFirstParam, getSecondParam, setParamAtIndex} from '../dropletUtils';
 
-import {fontFamilyOptions} from './constants';
+import {fontFamilyOptions, ORDER_FRONT, ORDER_VALUES} from './constants';
 import library from './designElements/library';
 var ElementType = library.ElementType;
 
@@ -234,6 +234,12 @@ var PROP_INFO = {
     type: 'number',
     defaultValue: '0',
   },
+  order: {
+    friendlyName: 'order',
+    internalName: 'order',
+    type: 'string',
+    defaultValue: `"${ORDER_FRONT}"`,
+  },
 };
 
 // When we don't know the element type, we display all possible friendly names
@@ -275,6 +281,7 @@ PROPERTIES[ElementType.BUTTON] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.TEXT_INPUT] = {
@@ -295,6 +302,7 @@ PROPERTIES[ElementType.TEXT_INPUT] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.LABEL] = {
@@ -313,6 +321,7 @@ PROPERTIES[ElementType.LABEL] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.DROPDOWN] = {
@@ -334,6 +343,7 @@ PROPERTIES[ElementType.DROPDOWN] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.RADIO_BUTTON] = {
@@ -346,10 +356,20 @@ PROPERTIES[ElementType.RADIO_BUTTON] = {
     'y',
     'hidden',
     'checked',
+    'order',
   ],
 };
 PROPERTIES[ElementType.CHECKBOX] = {
-  propertyNames: ['text', 'width', 'height', 'x', 'y', 'hidden', 'checked'],
+  propertyNames: [
+    'text',
+    'width',
+    'height',
+    'x',
+    'y',
+    'hidden',
+    'checked',
+    'order',
+  ],
 };
 PROPERTIES[ElementType.IMAGE] = {
   propertyNames: [
@@ -366,10 +386,19 @@ PROPERTIES[ElementType.IMAGE] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.CANVAS] = {
-  propertyNames: ['text', 'canvasWidth', 'canvasHeight', 'x', 'y', 'hidden'],
+  propertyNames: [
+    'text',
+    'canvasWidth',
+    'canvasHeight',
+    'x',
+    'y',
+    'hidden',
+    'order',
+  ],
 };
 PROPERTIES[ElementType.SCREEN] = {
   propertyNames: ['backgroundColor', 'screenImage', 'iconColor'],
@@ -391,10 +420,11 @@ PROPERTIES[ElementType.TEXT_AREA] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 PROPERTIES[ElementType.CHART] = {
-  propertyNames: ['text', 'width', 'height', 'x', 'y', 'hidden'],
+  propertyNames: ['text', 'width', 'height', 'x', 'y', 'hidden', 'order'],
 };
 PROPERTIES[ElementType.SLIDER] = {
   propertyNames: [
@@ -408,6 +438,7 @@ PROPERTIES[ElementType.SLIDER] = {
     'max',
     'step',
     'hidden',
+    'order',
   ],
 };
 PROPERTIES[ElementType.PHOTO_SELECT] = {
@@ -422,6 +453,7 @@ PROPERTIES[ElementType.PHOTO_SELECT] = {
     'borderWidth',
     'borderColor',
     'borderRadius',
+    'order',
   ],
 };
 
@@ -621,6 +653,8 @@ function getPropertyValueDropdown(param2) {
       return ['"text"'];
     case 'options':
       return ['["option1", "etc"]'];
+    case 'order':
+      return ORDER_VALUES.map(value => `"${value}"`);
     default:
       return dropletConfigDefaultValue;
   }

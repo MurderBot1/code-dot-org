@@ -19,6 +19,10 @@ export const ApplabInterfaceMode = utils.makeEnum('CODE', 'DESIGN', 'DATA');
 export const ANIMATION_LENGTH_MS = 200;
 export const IMPORT_SCREEN = 'Import screen...';
 
+export const ORDER_FRONT = 'front';
+export const ORDER_BACK = 'back';
+export const ORDER_VALUES = [ORDER_FRONT, ORDER_BACK];
+
 // Number of ticks after which to capture a thumbnail image of the play space.
 // 300 ticks equates to approximately 1-1.5 seconds in apps that become idle
 // after the first few ticks, or 10-15 seconds in apps that draw constantly.
