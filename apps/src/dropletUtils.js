@@ -299,6 +299,11 @@ standardConfig.blocks = [
   {func: 'andOperator', block: '__ && __', category: 'Math'},
   {func: 'orOperator', block: '__ || __', category: 'Math'},
   {func: 'notOperator', block: '!__', category: 'Math'},
+  {
+    func: 'conditionalOperator',
+    block: '__ ? __ : __',
+    category: 'Math',
+  },
   // randomNumber_max has been deprecated
   // {func: 'randomNumber_max', block: 'randomNumber(__)', category: 'Math' },
   {

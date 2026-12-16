@@ -12474,6 +12474,8 @@ exports.JavaScriptParser = JavaScriptParser = (function(superClass) {
         return 2;
       case 'MemberExpression':
         return 1;
+      case 'ConditionalExpression':
+        return 10;
       case 'ExpressionStatement':
         return this.getPrecedence(node.expression);
       default:
@@ -12853,7 +12855,6 @@ exports.JavaScriptParser = JavaScriptParser = (function(superClass) {
         }
         break;
       case 'IfStatement':
-      case 'ConditionalExpression':
         buttons = {
           addButton: '+'
         };
@@ -12877,6 +12878,11 @@ exports.JavaScriptParser = JavaScriptParser = (function(superClass) {
         }
         return results3;
         break;
+      case 'ConditionalExpression':
+        this.jsBlock(node, depth, bounds);
+        this.jsSocketAndMark(indentDepth, node.test, depth + 1, NEVER_PAREN);
+        this.jsSocketAndMark(indentDepth, node.consequent, depth + 1, null);
+        return this.jsSocketAndMark(indentDepth, node.alternate, depth + 1, 10);
       case 'ForInStatement':
         this.jsBlock(node, depth, bounds);
         if (node.left != null) {

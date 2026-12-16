@@ -90,3 +90,105 @@ describe('setParamAtIndex', () => {
     expect(codeTree.stringify()).to.equal(afterCode);
   });
 });
+
+describe('conditional expressions', () => {
+  let editor, parser;
+
+  before(function () {
+    // Load droplet sources.
+    return loadSource('/base/lib/ace/src-noconflict/ace.js')
+      .then(function () {
+        return loadSource('/base/lib/ace/src-noconflict/mode-javascript.js');
+      })
+      .then(function () {
+        return loadSource('/base/lib/ace/src-noconflict/ext-language_tools.js');
+      })
+      .then(function () {
+        return loadSource('/base/lib/droplet/droplet-full.js');
+      })
+      .then(function () {
+        assert(window.droplet, 'droplet in global namespace');
+      });
+  });
+
+  beforeEach(stubStudioApp);
+  afterEach(restoreStudioApp);
+
+  beforeEach(() => {
+    const dropletCodeTextbox = document.createElement('div');
+    dropletCodeTextbox.setAttribute('id', 'dropletCodeTextbox');
+    editor = new window.droplet.Editor(dropletCodeTextbox, {
+      mode: 'javascript',
+      palette: [],
+    });
+
+    studioApp().editor = editor;
+    parser = editor.session.mode;
+  });
+
+  function getBlocks(tree) {
+    const blocks = [];
+    let token = tree.start;
+    while (token) {
+      if (token.type === 'blockStart' && token.container) {
+        blocks.push(token.container);
+      }
+      if (token === tree.end) {
+        break;
+      }
+      token = token.next;
+    }
+    return blocks;
+  }
+
+  it('round-trips conditional expressions in common contexts', () => {
+    const cases = [
+      'var x = a ? b : c;',
+      'var x = a ? b : c ? d : e;',
+      'var x = (a ? b : c) ? d : e;',
+      'var x = a ? b ? c : d : e;',
+      'foo(a ? b : c);',
+      'var arr = [a ? b : c];',
+      'if (a ? b : c) { d(); }',
+    ];
+    cases.forEach(code => {
+      const tree = parser.parse(code);
+      expect(tree.stringify()).to.equal(code);
+    });
+  });
+
+  it('marks conditional expressions without add or subtract buttons', () => {
+    const cases = [
+      'var x = a ? b : c;',
+      'var x = a ? b : c ? d : e;',
+      'var x = a ? b ? c : d : e;',
+    ];
+    cases.forEach(code => {
+      const tree = parser.parse(code);
+      const conditionalBlocks = getBlocks(tree).filter(block =>
+        block.classes.includes('ConditionalExpression')
+      );
+      expect(conditionalBlocks).not.to.be.empty;
+      conditionalBlocks.forEach(block => {
+        expect(block.buttons).to.deep.equal({});
+        expect(block.precedence).to.equal(10);
+      });
+    });
+  });
+
+  it('uses ternary precedence for the alternate socket', () => {
+    const tree = parser.parse('var x = a ? b : c;');
+    const conditionalBlock = getBlocks(tree).find(block =>
+      block.classes.includes('ConditionalExpression')
+    );
+    const socketPrecedences = [];
+    let token = conditionalBlock.start;
+    while (token && token !== conditionalBlock.end) {
+      if (token.type === 'socketStart' && token.container) {
+        socketPrecedences.push(token.container.precedence);
+      }
+      token = token.next;
+    }
+    expect(socketPrecedences).to.deep.equal([100, 0, 10]);
+  });
+});

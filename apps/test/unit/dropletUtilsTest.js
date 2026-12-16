@@ -257,6 +257,33 @@ describe('dropletUtils', () => {
     });
   });
 
+  describe('conditionalOperator', () => {
+    it('is included in the standard blocks', () => {
+      const block = dropletUtils
+        .getAllAvailableDropletBlocks(null, null)
+        .find(block => block.func === 'conditionalOperator');
+      expect(block).to.deep.equal({
+        func: 'conditionalOperator',
+        block: '__ ? __ : __',
+        category: 'Math',
+      });
+    });
+
+    it('is included in the Math palette when enabled in codeFunctions', () => {
+      const palette = dropletUtils.generateDropletPalette(
+        {conditionalOperator: null},
+        {categories: {}, blocks: []}
+      );
+      const mathCategory = palette.find(category => category.name === 'Math');
+      const block = mathCategory.blocks.find(
+        block => block.title === 'conditionalOperator'
+      );
+      expect(block).to.exist;
+      expect(block.block).to.equal('__ ? __ : __');
+      expect(block.expansion).to.be.undefined;
+    });
+  });
+
   describe('mergeCategoriesWithConfig', () => {
     var mergeCategoriesWithConfig =
       dropletUtils.__TestInterface.mergeCategoriesWithConfig;
