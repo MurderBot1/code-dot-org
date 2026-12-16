@@ -30,6 +30,9 @@ import {
   DATA_URL_NOT_ALLOWED_MESSAGE,
   FLAGGED_IMAGE_URL_MESSAGE,
   IMAGE_MODERATION_ERROR_MESSAGE,
+  ORDER_FRONT,
+  ORDER_BACK,
+  ORDER_VALUES,
 } from './constants';
 import * as elementUtils from './designElements/elementUtils';
 import elementLibrary from './designElements/library';
@@ -1531,6 +1534,13 @@ applabCommands.setProperty = function (opts) {
     info.type
   );
   if (!valid) {
+    return;
+  }
+
+  if (info.internalName === 'order' && !ORDER_VALUES.includes(value)) {
+    outputError(
+      `setProperty() order value must be "${ORDER_FRONT}" or "${ORDER_BACK}".`
+    );
     return;
   }
 

@@ -50,11 +50,39 @@ describe('setPropertyDropdown', function () {
     );
     expect(info.internalName).toEqual('icon-color');
 
+    expect(
+      setPropertyDropdown.getInternalPropertyInfo({tagName: 'button'}, 'order')
+        .internalName
+    ).toEqual('order');
+
     info = setPropertyDropdown.getInternalPropertyInfo(
       {tagName: 'img'},
       'unknown'
     );
     expect(info).not.toBeDefined();
+  });
+
+  it('supports order for non-screen elements', function () {
+    const elementTypes = [
+      'BUTTON',
+      'TEXT_INPUT',
+      'LABEL',
+      'DROPDOWN',
+      'RADIO_BUTTON',
+      'CHECKBOX',
+      'IMAGE',
+      'CANVAS',
+      'TEXT_AREA',
+      'CHART',
+      'SLIDER',
+      'PHOTO_SELECT',
+    ];
+    for (const elementType of elementTypes) {
+      const list = getDropdownProperties(false, elementType);
+      expect(list.some(item => item.text === '"order"')).toBe(true);
+    }
+    const screenList = getDropdownProperties(false, 'SCREEN');
+    expect(screenList.some(item => item.text === '"order"')).toBe(false);
   });
 
   it('getDropdownProperties', function () {
@@ -110,6 +138,9 @@ describe('setPropertyDropdown', function () {
   });
 
   it('getPropertyValueDropdown', function () {
+    expect(getPropertyValueDropdown('order')).toEqual(['"front"', '"back"']);
+    expect(getPropertyValueDropdown('"order"')).toEqual(['"front"', '"back"']);
+
     // given all of the property types for a generic unknown element:
     let list = getDropdownProperties(false, 'UNKNOWN');
     for (let object of list) {

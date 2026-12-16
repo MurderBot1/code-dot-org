@@ -133,6 +133,93 @@ describe('setProperty image URL moderation', () => {
   });
 });
 
+describe('setProperty order property', () => {
+  let errorHandler;
+  let originalApplab;
+  let testDivApplab;
+  let testImage;
+
+  beforeEach(() => {
+    errorHandler = {
+      outputError: jest.fn(),
+      outputWarning: jest.fn(),
+      getAsyncOutputWarning: jest.fn(),
+    };
+    errorHandler.getAsyncOutputWarning.mockReturnValue(
+      errorHandler.outputWarning
+    );
+    injectErrorHandler(errorHandler);
+
+    originalApplab = global.Applab;
+    global.Applab = {
+      updateProperty: jest.fn(),
+      readProperty: jest.fn().mockReturnValue('front'),
+    };
+
+    testDivApplab = document.createElement('div');
+    testDivApplab.setAttribute('id', 'divApplab');
+    document.body.appendChild(testDivApplab);
+
+    testImage = document.createElement('img');
+    testImage.setAttribute('id', 'test-image');
+    testDivApplab.appendChild(testImage);
+  });
+
+  afterEach(() => {
+    document.body.removeChild(testDivApplab);
+    global.Applab = originalApplab;
+    injectErrorHandler(null);
+  });
+
+  it('updates the order property with front or back', () => {
+    applabCommands.setProperty({
+      elementId: 'test-image',
+      property: 'order',
+      value: 'back',
+    });
+    expect(global.Applab.updateProperty).toHaveBeenCalledWith(
+      testImage,
+      'order',
+      'back'
+    );
+    expect(errorHandler.outputError).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid order values', () => {
+    applabCommands.setProperty({
+      elementId: 'test-image',
+      property: 'order',
+      value: 'middle',
+    });
+    expect(global.Applab.updateProperty).not.toHaveBeenCalled();
+    expect(errorHandler.outputError).toHaveBeenCalledWith(
+      'setProperty() order value must be "front" or "back".'
+    );
+  });
+
+  it('rejects non-string order values', () => {
+    applabCommands.setProperty({
+      elementId: 'test-image',
+      property: 'order',
+      value: 1,
+    });
+    expect(global.Applab.updateProperty).not.toHaveBeenCalled();
+    expect(errorHandler.outputWarning).toHaveBeenCalledWith(
+      'setProperty() value parameter value (1) is not a string.'
+    );
+  });
+
+  it('reads the order property', () => {
+    expect(
+      applabCommands.getProperty({
+        elementId: 'test-image',
+        property: 'order',
+      })
+    ).toBe('front');
+    expect(global.Applab.readProperty).toHaveBeenCalledWith(testImage, 'order');
+  });
+});
+
 describe('other image command URL moderation', () => {
   const mockModerateImageUrl = moderateImageUrl;
   let errorHandler;
